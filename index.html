@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>OS_MEM_12 // Cyberpunk Segment Sim</title>
+  <style>
+    body { background:#0b0f19; color:#e5e7eb; font-family:monospace; padding:20px; }
+    .box { border:1px solid #00f0ff; padding:12px; margin-bottom:12px; border-radius:6px; }
+    button { background:#00f0ff; color:#0b0f19; border:0; padding:6px 12px; font-weight:bold; cursor:pointer; }
+    .err { color:#ff3b6b; } .ok { color:#22c55e; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>SEGMENT TABLE (DEMO)</h3>
+    <pre id="segView"></pre>
+  </div>
+  <div class="box">
+    <label>Seg ID: <input id="segId" type="number" value="0" style="width:60px"></label>
+    <label>Offset: <input id="offset" type="number" value="50" style="width:80px"></label>
+    <select id="action"><option>R</option><option>W</option><option>X</option></select>
+    <button onclick="translateAddr()">DỊCH ĐỊA CHỈ</button>
+    <p id="out"></p>
+  </div>
+  <script>
+    const segments = [
+      { id: 0, name: "CODE",  base: 1000, limit: 400, perm: "RX" },
+      { id: 1, name: "DATA",  base: 2000, limit: 600, perm: "RW" },
+      { id: 2, name: "STACK", base: 4000, limit: 300, perm: "RW" }
+    ];
+    document.getElementById("segView").textContent = JSON.stringify(segments, null, 2);
+    function translateAddr() {
+      const id = Number(document.getElementById("segId").value);
+      const off = Number(document.getElementById("offset").value);
+      const act = document.getElementById("action").value;
+      const out = document.getElementById("out");
+      const seg = segments.find(s => s.id === id);
+      if (!seg) return out.innerHTML = `<span class="err">FAULT: Segment ${id} không tồn tại</span>`;
+      if (off < 0 || off >= seg.limit) return out.innerHTML = `<span class="err">SEGMENTATION FAULT: offset ${off} >= limit ${seg.limit}</span>`;
+      if (!seg.perm.includes(act)) return out.innerHTML = `<span class="err">PROTECTION FAULT: quyền ${act} không hợp lệ trên ${seg.name}</span>`;
+      out.innerHTML = `<span class="ok">OK: Physical = ${seg.base + off} (${seg.name})</span>`;
+    }
+  </script>
+</body>
+</html>
